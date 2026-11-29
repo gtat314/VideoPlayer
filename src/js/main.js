@@ -499,7 +499,22 @@ VideoPlayer.prototype._evt_click_seekWrap = function( evt ) {
 
     evt.stopPropagation();
 
+    var duration = this._elements.video.duration;
+
+    if ( ! Number.isFinite( duration ) || duration <= 0 ) {
+
+        return;
+
+    }
+
+
     var rect = this._elements.seekWrap.getBoundingClientRect();
+
+    if ( rect.width <= 0 ) {
+
+        return;
+
+    }
 
     var offsetX = evt.clientX - rect.left;
 
@@ -517,11 +532,7 @@ VideoPlayer.prototype._evt_click_seekWrap = function( evt ) {
 
     var fraction = percentage / 100;
 
-    if ( this._elements.video.duration ) {
-
-        this._elements.video.currentTime = this._elements.video.duration * fraction;
-
-    }
+    this._elements.video.currentTime = duration * fraction;
 
 
 };
