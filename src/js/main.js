@@ -344,6 +344,18 @@ VideoPlayer.prototype._resetIdleTimer = function() {
  */
 VideoPlayer.prototype._formatDuration = function( seconds ) {
 
+    if ( seconds === Infinity ) {
+
+        return 'LIVE';
+
+    }
+
+    if ( ! Number.isFinite( seconds ) ) {
+
+        return '--:--';
+
+    }
+
     var totalSeconds = Math.floor( seconds );
 
     var hours = Math.floor( totalSeconds / 3600 );
