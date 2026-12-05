@@ -839,6 +839,9 @@ VideoPlayer.prototype._evt_click_gotoNext = function( evt ) {
 
     }
 
+    this._elements.seekBufferBar.style.width = '0%';
+    this._elements.seekBar.style.width = '0%';
+
     this._elements.video.src = this._settings.playlist[ this._settings.playlistIndex ];
     this._elements.video.load();
     this._elements.video.play();
@@ -900,6 +903,9 @@ VideoPlayer.prototype._evt_click_gotoPrevious = function( evt ) {
 
     }
 
+    this._elements.seekBufferBar.style.width = '0%';
+    this._elements.seekBar.style.width = '0%';
+
     this._elements.video.src = this._settings.playlist[ this._settings.playlistIndex ];
     this._elements.video.load();
     this._elements.video.play();
@@ -944,27 +950,57 @@ VideoPlayer.prototype._evt_timeupdate_video = function() {
 
     }
 
-    /**
-     * calculate buffer bar
-     */
-    var buffered = this._elements.video.buffered;
     var duration = this._elements.video.duration;
 
-    if ( duration > 0 && buffered.length > 0 ) {
+    /**
+     * Reset both bars before calculating their new values.
+     */
+    this._elements.seekBufferBar.style.width = '0%';
+    this._elements.seekBar.style.width = '0%';
 
-        var end = buffered.end( buffered.length - 1 );
-        var percentBuffered = ( end / duration ) * 100;
+    if ( Number.isFinite( duration ) && duration > 0 ) {
 
-        this._elements.seekBufferBar.style.width = percentBuffered + '%';
+        /**
+         * Calculate buffer bar.
+         */
+        var buffered = this._elements.video.buffered;
+
+        if ( buffered.length > 0 ) {
+
+            var end = buffered.end( buffered.length - 1 );
+
+            var percentBuffered = ( end / duration ) * 100;
+
+            if ( percentBuffered > 100 ) {
+
+                percentBuffered = 100;
+
+            }
+
+            this._elements.seekBufferBar.style.width = percentBuffered + '%';
+
+        }
+
+        /**
+         * Calculate seek bar.
+         */
+        var currentTime = this._elements.video.currentTime;
+
+        if ( Number.isFinite( currentTime ) ) {
+
+            var value = ( currentTime / duration ) * 100;
+
+            if ( value > 100 ) {
+
+                value = 100;
+
+            }
+
+            this._elements.seekBar.style.width = value + '%';
+
+        }
 
     }
-
-    /**
-     * calculate seek bar
-     */
-    var value = ( 100 / this._elements.video.duration ) * this._elements.video.currentTime;
-
-    this._elements.seekBar.style.width = value + '%';
 
     this._elements.timeCurrent.textContent = this._formatDuration( this._elements.video.currentTime );
 
@@ -1439,6 +1475,8 @@ VideoPlayer.prototype._addEventListeners = function() {
     window.addEventListener( 'keydown', this._bound_keydown );
 
     this._elements.video.addEventListener( 'timeupdate', this._bound_timeupdate_video );
+    this._elements.video.addEventListener( 'progress', this._bound_timeupdate_video );
+    this._elements.video.addEventListener( 'durationchange', this._bound_timeupdate_video );
     this._elements.video.addEventListener( 'loadedmetadata', this._bound_loadedmetadata_video );
     this._elements.video.addEventListener( 'volumechange', this._bound_volumechange_video );
     this._elements.video.addEventListener( 'play', this._bound_play_video );
@@ -1513,6 +1551,8 @@ VideoPlayer.prototype._removeEventListeners = function() {
     window.removeEventListener( 'keydown', this._bound_keydown );
 
     this._elements.video.removeEventListener( 'timeupdate', this._bound_timeupdate_video );
+    this._elements.video.removeEventListener( 'progress', this._bound_timeupdate_video );
+    this._elements.video.removeEventListener( 'durationchange', this._bound_timeupdate_video );
     this._elements.video.removeEventListener( 'loadedmetadata', this._bound_loadedmetadata_video );
     this._elements.video.removeEventListener( 'volumechange', this._bound_volumechange_video );
     this._elements.video.removeEventListener( 'play', this._bound_play_video );
