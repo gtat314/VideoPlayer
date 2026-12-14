@@ -167,7 +167,23 @@ function VideoPlayer( schema ) {
 
     if ( schema.hasOwnProperty( 'startAtPerc' ) ) {
 
-        this._settings.startAtPerc = Number( schema.startAtPerc );
+        let startAtPerc = Number( schema.startAtPerc );
+
+        if ( schema.startAtPerc !== null && schema.startAtPerc !== '' && Number.isFinite( startAtPerc ) ) {
+
+            if ( startAtPerc < 0 ) {
+
+                startAtPerc = 0;
+
+            } else if ( startAtPerc > 100 ) {
+
+                startAtPerc = 100;
+
+            }
+
+            this._settings.startAtPerc = startAtPerc;
+
+        }
 
     }
 
@@ -226,7 +242,8 @@ VideoPlayer.prototype.destroy = function() {
         'src': null,
         'playlistIndex': 0,
         'currentName': null,
-        'playlist': null
+        'playlist': null,
+        'startAtPerc': null
     };
 
     this._elements = {
@@ -1042,6 +1059,18 @@ VideoPlayer.prototype._evt_loadedmetadata_video = function() {
 
     this._elements.timeDuration.textContent = this._formatDuration( this._elements.video.duration );
 
+    if ( this._settings.startAtPerc !== null ) {
+
+        const duration = this._elements.video.duration;
+
+        if ( Number.isFinite( duration ) && duration > 0 ) {
+
+            this._elements.video.currentTime = duration * ( this._settings.startAtPerc / 100 );
+
+        }
+
+    }
+
     if ( this._elements.controls.sound === null ) {
 
         return;
@@ -1055,12 +1084,6 @@ VideoPlayer.prototype._evt_loadedmetadata_video = function() {
     } else {
 
         this._elements.controls.sound.innerHTML = VideoPlayerIcons.soundOn;
-
-    }
-
-    if ( this._settings.startAtPerc !== null ) {
-
-        this._elements.video.currentTime = this._elements.video.duration * ( this._settings.startAtPerc / 100 );
 
     }
 
